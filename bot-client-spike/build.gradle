@@ -3,9 +3,15 @@ plugins {
 }
 
 repositories {
+    // MCProtocolLib 1.21.11 snapshot is published here.
     maven {
-        name = 'OpenCollab'
+        name = 'OpenCollabSnapshots'
         url = 'https://repo.opencollab.dev/maven-snapshots/'
+    }
+    // MCProtocolLib's CloudburstMC and Nukkit transitive dependencies are releases.
+    maven {
+        name = 'OpenCollabReleases'
+        url = 'https://repo.opencollab.dev/maven-releases/'
     }
     mavenCentral()
 }
