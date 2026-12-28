@@ -1,19 +1,29 @@
-# SJ-ChatGPT-AI
+# Minecraft AI Connector
 
-A ChatGPT-powered AI co-player project for Minecraft Java Edition **1.21.11**, built with Fabric and Java 21.
+A ChatGPT-powered AI connector mod for Minecraft Java Edition **1.21.11**, built with Fabric and Java 21.
+
+- **Mod name:** Minecraft AI Connector
+- **Mod ID:** `minecraft_ai_connector`
+- **Java package:** `com.eka.connector`
+- **Repository:** [Minecraft-ai-connector](https://github.com/SJLauncherDev/Minecraft-ai-connector)
 
 ## Current status
 
-- [x] Initial Fabric mod project
+- [x] Fabric mod project
 - [x] Client-side `/ai <message>` command
 - [x] Backend service using the OpenAI Responses API
 - [x] API key kept on the backend, outside the mod
 - [ ] Test the complete mod-to-backend connection
+- [ ] Universal configuration for different launchers
 - [ ] AI player profile and persistent memory
 - [ ] Observe the Minecraft world and perform gameplay actions
 - [ ] Multiplayer co-player mode
 - [ ] Independent AI mode
 - [ ] Minecraft Bedrock Edition support (future)
+
+## Launcher compatibility target
+
+The mod targets Fabric and is intended to work in compatible launchers, including SJ Launcher, PojavLauncher, Zalith Launcher, Prism Launcher, MultiMC, and the official Minecraft Launcher. Each launcher and platform must be tested separately; compatibility is not yet certified.
 
 ## Requirements
 
@@ -54,45 +64,41 @@ export OPENAI_API_KEY="your_api_key"
 $env:OPENAI_API_KEY="your_api_key"
 ```
 
-Start the local backend:
+Start the backend:
 
 ```bash
 uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-The backend health check is available at `http://127.0.0.1:8000/health`.
+Health check: `http://127.0.0.1:8000/health`.
 
 ## Use the mod
 
-Build the mod with Java 25 for the current Fabric Loom build setup; the produced mod targets Java 21.
+The current build uses Java 25 for the Fabric Loom build environment and produces a mod targeting Java 21.
 
-By default, the mod sends requests to:
+Default backend endpoint:
 
 ```
 http://127.0.0.1:8000/chat
 ```
 
-To use another backend address, launch Minecraft with this JVM system property:
+Set a different endpoint with this JVM property:
 
 ```
--Dsjchatgptai.backendUrl=https://your-backend.example/chat
+-Dminecraftaiconnector.backendUrl=https://your-backend.example/chat
 ```
 
-Then enter this command in Minecraft:
+In Minecraft:
 
 ```
 /ai Hello! What should we do in this world?
 ```
 
-The AI response will appear in the in-game chat.
+The response is shown in the in-game chat.
 
-## Security notes
+## Security
 
 - Never put an OpenAI API key in the mod, a public repository, or a Minecraft client.
-- The included backend is a local development example bound to `127.0.0.1`.
+- The local development backend binds to `127.0.0.1`.
 - Before public hosting, add player authentication, request limits, abuse protection, and HTTPS.
 - OpenAI API usage may be billed separately from a ChatGPT subscription.
-
-## Project direction
-
-The first target is Minecraft Java Edition with Fabric. Bedrock support may be explored after the Java version is working.
