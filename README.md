@@ -24,6 +24,10 @@ An AI co-player connector mod for Minecraft Java Edition **1.21.11**, built with
 - [ ] Independent AI mode
 - [ ] Minecraft Bedrock Edition support (future)
 
+## ChatGPT conversation integration
+
+The Fabric mod can be discussed from ChatGPT through the separate **Minecraft AI ChatGPT Plugin** when that MCP app is connected and enabled. In ChatGPT, ask **“What is Minecraft AI Connector?”** or **“How do I connect Minecraft AI Connector with ChatGPT?”** The MCP app provides a dedicated information tool that explains the relationship and links to both repositories. This does not mean the Fabric mod itself is automatically installed as a ChatGPT app, and ChatGPT cannot control the Minecraft game unless the relevant backend/client features are implemented and connected.
+
 ## Related project: ChatGPT MCP Plugin
 
 The ChatGPT integration is maintained as a **separate project and repository**. This repository contains the Fabric mod only.
