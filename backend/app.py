@@ -5,7 +5,6 @@ from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="SJ ChatGPT AI Backend")
-client = AsyncOpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.3-astra")
 
 
@@ -20,10 +19,12 @@ async def health():
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
-    if not os.environ.get("OPENAI_API_KEY"):
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
         raise HTTPException(status_code=503, detail="OPENAI_API_KEY is not configured")
 
     try:
+        client = AsyncOpenAI(api_key=api_key)
         response = await client.responses.create(
             model=MODEL,
             instructions=(
