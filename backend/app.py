@@ -1,0 +1,37 @@
+import os
+
+from fastapi import FastAPI, HTTPException
+from openai import AsyncOpenAI
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="SJ ChatGPT AI Backend")
+client = AsyncOpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.3-astra")
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "service": "sj-chatgpt-ai-backend"}
+
+
+@app.post("/chat")
+async def chat(request: ChatRequest):
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise HTTPException(status_code=503, detail="OPENAI_API_KEY is not configured")
+
+    try:
+        response = await client.responses.create(
+            model=MODEL,
+            instructions=(
+                "You are SJ AI, a helpful Minecraft co-player. "
+                "Answer clearly and briefly. Give safe, practical Minecraft gameplay advice."
+            ),
+            input=request.message,
+        )
+        return {"reply": response.output_text}
+    except Exception:
+        raise HTTPException(status_code=502, detail="The AI service could not complete the request")
