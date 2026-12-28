@@ -21,6 +21,14 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         "minecraftaiconnector.backendUrl",
         "http://127.0.0.1:8000/chat"
     );
+    private static final String PROVIDER = System.getProperty(
+        "minecraftaiconnector.provider",
+        "openai"
+    ).trim().toLowerCase();
+    private static final String MODEL = System.getProperty(
+        "minecraftaiconnector.model",
+        ""
+    ).trim();
     private static final HttpClient HTTP = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(10))
         .build();
@@ -38,7 +46,9 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
                                 return 0;
                             }
 
-                            context.getSource().sendFeedback(Component.literal("[Minecraft AI] Thinking..."));
+                            context.getSource().sendFeedback(
+                                Component.literal("[Minecraft AI] Thinking (" + PROVIDER + ")...")
+                            );
                             askBackend(message);
                             return 1;
                         })
@@ -50,6 +60,10 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
     private static void askBackend(String message) {
         JsonObject payload = new JsonObject();
         payload.addProperty("message", message);
+        payload.addProperty("provider", PROVIDER);
+        if (!MODEL.isEmpty()) {
+            payload.addProperty("model", MODEL);
+        }
 
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
@@ -68,7 +82,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             try {
                 HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(BACKEND_URL))
-                    .timeout(Duration.ofSeconds(60))
+                    .timeout(Duration.ofSeconds(130))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(payload.toString()))
                     .build();
