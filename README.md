@@ -1,6 +1,6 @@
 # Minecraft AI Connector
 
-A ChatGPT-powered AI connector mod for Minecraft Java Edition **1.21.11**, built with Fabric and Java 21.
+An AI co-player connector mod for Minecraft Java Edition **1.21.11**, built with Fabric and Java 21.
 
 - **Mod name:** Minecraft AI Connector
 - **Mod ID:** `minecraft_ai_connector`
@@ -11,9 +11,12 @@ A ChatGPT-powered AI connector mod for Minecraft Java Edition **1.21.11**, built
 
 - [x] Fabric mod project
 - [x] Client-side `/ai <message>` command
-- [x] Backend service using the OpenAI Responses API
+- [x] Backend service with OpenAI Responses API support
+- [x] Optional local AI provider through Ollama-compatible chat API
+- [x] Backend model-list endpoint for OpenAI and local providers
 - [x] API key kept on the backend, outside the mod
 - [ ] Test the complete mod-to-backend connection
+- [ ] In-game settings screen for provider and model selection
 - [ ] Universal configuration for different launchers
 - [ ] AI player profile and persistent memory
 - [ ] Observe the Minecraft world and perform gameplay actions
@@ -31,9 +34,10 @@ The mod targets Fabric and is intended to work in compatible launchers, includin
 - Fabric Loader and Fabric API
 - Java 21 for running the mod
 - Python 3.10+ for the backend
-- An OpenAI API key with API access enabled
+- For OpenAI: an OpenAI API key with API access enabled
+- For Local AI: an Ollama-compatible local server and at least one downloaded model
 
-## Run the backend locally
+## Run the backend
 
 Open a terminal in the repository:
 
@@ -54,7 +58,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Set the API key as an environment variable. Do not paste it into Minecraft or commit it to Git:
+### OpenAI provider
+
+Set the API key only on the backend machine:
 
 ```bash
 # macOS / Linux
@@ -64,17 +70,38 @@ export OPENAI_API_KEY="your_api_key"
 $env:OPENAI_API_KEY="your_api_key"
 ```
 
+Optional model default:
+
+```bash
+export OPENAI_MODEL="your-accessible-api-model"
+```
+
+### Local AI provider
+
+Start your local Ollama-compatible server and make sure the chosen model is already available. Configure the backend if needed:
+
+```bash
+export LOCAL_AI_BASE_URL="http://127.0.0.1:11434"
+export LOCAL_AI_MODEL="llama3.2"
+```
+
+Local AI does not require an OpenAI API key and does not incur OpenAI API token charges. Model downloads and the computer hardware required to run them are separate requirements.
+
 Start the backend:
 
 ```bash
-uvicorn app:app --host 127.0.0.1 --port 8000
+uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
 Health check: `http://127.0.0.1:8000/health`.
 
-## Use the mod
+List models:
+- OpenAI: `GET /models?provider=openai`
+- Local: `GET /models?provider=local`
 
-The current build uses Java 25 for the Fabric Loom build environment and produces a mod targeting Java 21.
+Keep the backend on a trusted network. Before public hosting, add player authentication, request limits, abuse protection, and HTTPS. Do not expose an unauthenticated backend to the public internet.
+
+## Configure the mod
 
 Default backend endpoint:
 
@@ -82,11 +109,15 @@ Default backend endpoint:
 http://127.0.0.1:8000/chat
 ```
 
-Set a different endpoint with this JVM property:
+Optional JVM properties:
 
 ```
--Dminecraftaiconnector.backendUrl=https://your-backend.example/chat
+-Dminecraftaiconnector.backendUrl=http://YOUR_BACKEND_HOST:8000/chat
+-Dminecraftaiconnector.provider=local
+-Dminecraftaiconnector.model=llama3.2
 ```
+
+Use `provider=openai` for the OpenAI API. Omit the model property to use the backend's configured default. The backend host must be reachable from the device running Minecraft; on Android, `127.0.0.1` refers to the Android device itself, not another computer on your Wi-Fi network.
 
 In Minecraft:
 
@@ -96,9 +127,9 @@ In Minecraft:
 
 The response is shown in the in-game chat.
 
-## Security
+## Security and billing
 
 - Never put an OpenAI API key in the mod, a public repository, or a Minecraft client.
-- The local development backend binds to `127.0.0.1`.
-- Before public hosting, add player authentication, request limits, abuse protection, and HTTPS.
-- OpenAI API usage may be billed separately from a ChatGPT subscription.
+- ChatGPT subscriptions and OpenAI API billing are separate; a ChatGPT Free account does not provide general free API usage.
+- Local AI avoids OpenAI API token charges, but requires a local AI server and suitable hardware.
+- The current provider/model selection uses JVM properties; an in-game settings screen is not implemented yet.
