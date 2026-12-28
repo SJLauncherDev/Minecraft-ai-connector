@@ -9,3 +9,4 @@ pluginManagement {
 }
 
 rootProject.name = 'Minecraft-AI-Connector'
+include 'bot-client-spike'
