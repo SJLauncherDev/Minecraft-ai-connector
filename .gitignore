@@ -1,0 +1,14 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.DS_Store
+
+# Backend secrets and Python files
+backend/.env
+.env
+__pycache__/
+.venv/
+venv/
+*.pyc
