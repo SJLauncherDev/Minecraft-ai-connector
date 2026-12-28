@@ -1,0 +1,25 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    maven {
+        name = 'OpenCollab'
+        url = 'https://repo.opencollab.dev/maven-snapshots/'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.geysermc.mcprotocollib:protocol:1.21.11-SNAPSHOT'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+application {
+    mainClass = 'com.eka.connector.spike.ProtocolStatusProbe'
+}
