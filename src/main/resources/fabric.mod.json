@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "id": "sjchatgptai",
+  "id": "minecraft_ai_connector",
   "version": "${version}",
   "name": "Minecraft AI Connector",
-  "description": "A ChatGPT-powered AI player project for Minecraft Java Edition.",
+  "description": "Connects Minecraft to a secure ChatGPT-powered AI co-player backend.",
   "authors": [
     "SJLauncherDev"
   ],
   "contact": {
-    "sources": "https://github.com/SJLauncherDev/SJ-ChatGPT-AI"
+    "sources": "https://github.com/SJLauncherDev/Minecraft-ai-connector"
   },
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.sj.chatgptai.SJChatGPTAI"
+      "com.eka.connector.MinecraftAIConnector"
     ],
     "client": [
-      "com.sj.chatgptai.SJChatGPTAIClient"
+      "com.eka.connector.MinecraftAIConnectorClient"
     ]
   },
   "depends": {
