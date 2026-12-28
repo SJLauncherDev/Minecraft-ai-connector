@@ -57,7 +57,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             }
             Player player = client.player;
             String playerUuid = player.getUUID().toString();
-            String worldId = player.level().dimension().toString();
+            String worldId = player.level().getLevelData().getLevelName() + "|" + player.level().dimension().toString();
             String playerName = player.getName().getString();
             JsonArray inventory = captureInventory(player);
             String snapshotKey = playerUuid + "|" + worldId + "|" + inventory;
