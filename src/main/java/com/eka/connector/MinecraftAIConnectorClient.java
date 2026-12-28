@@ -15,6 +15,7 @@ import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -32,7 +33,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         "minecraftaiconnector.model",
         ""
     ).trim();
-    private static final HttpClient HTTP = HttpClient.newBuilder()
+    private static String lastInventorySnapshotKey = \"\";\n    private static final HttpClient HTTP = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(10))
         .build();
 
