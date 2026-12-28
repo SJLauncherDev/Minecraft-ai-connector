@@ -106,7 +106,7 @@ def _server_status(host: str, port: int) -> dict:
                 + _varint(1)
             )
             connection.sendall(_varint(len(handshake_data)) + handshake_data)
-            connection.sendall(b"\\x01\\x00")
+            connection.sendall(b"\x01\x00")
 
             packet_length = _read_varint(connection)
             packet = _read_exact(connection, packet_length)
