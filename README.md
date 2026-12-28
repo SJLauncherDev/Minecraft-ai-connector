@@ -84,7 +84,7 @@ export OPENAI_API_KEY="your_api_key"
 $env:OPENAI_API_KEY="your_api_key"
 ```
 
-Optional model default:
+Required model selection (use a model ID returned by the `/models?provider=openai` endpoint):
 
 ```bash
 export OPENAI_MODEL="your-accessible-api-model"
