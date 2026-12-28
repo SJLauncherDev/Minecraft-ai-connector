@@ -11,7 +11,6 @@ import os
 import socket
 import struct
 from typing import Literal
-from urllib.parse import urlparse
 
 import httpx
 from mcp.server import MCPServer
@@ -72,7 +71,7 @@ def _server_status(host: str, port: int) -> dict:
         or any(char.isspace() for char in host)
         or "://" in host
         or "/" in host
-        or "\\\\" in host
+        or "\\" in host
     ):
         raise ValueError("Enter a hostname or IP address only, without a URL or path")
     if not 1 <= port <= 65535:
