@@ -1,80 +1,41 @@
-# ChatGPT Plugin (MCP) and Fabric Mod
+# Minecraft AI Connector Mod and ChatGPT Plugin
 
-Minecraft AI Connector has two separate integration paths.
+These are two independent projects. This repository contains the **Fabric Mod and its AI chat backend only**.
 
-## 1. ChatGPT MCP server
+## 1. Minecraft AI Connector — Fabric Mod
 
-The MCP server exposes these tools:
-
-- `connector_status`: checks whether the existing AI backend is running.
-- `ask_minecraft_ai`: sends a Minecraft question to the configured OpenAI or local provider.
-- `check_minecraft_server`: performs a Minecraft Java status ping. It does **not** log in or join.
-
-The MCP server uses the official Python MCP SDK and Streamable HTTP transport.
-
-### Requirements
-
-- Python 3.11+
-- Dependencies from `backend/requirements.txt`
-- The existing FastAPI backend running on port 8000
-
-### Start locally
-
-Terminal 1 — existing AI backend:
-
-```bash
-cd backend
-python -m pip install -r requirements.txt
-uvicorn app:app --host 127.0.0.1 --port 8000
-```
-
-Terminal 2 — MCP server:
-
-```bash
-cd backend
-python mcp_server.py
-```
-
-Development MCP endpoint:
-
-```
-http://127.0.0.1:8001/mcp
-```
-
-Optional environment settings:
-
-- `MINECRAFT_AI_BACKEND_URL`: backend base URL; default `http://127.0.0.1:8000`.
-- `MCP_HOST`: bind host; default `127.0.0.1`.
-- `MCP_PORT`: MCP port; default `8001`.
-- `MINECRAFT_ALLOW_PRIVATE_SERVERS=true`: allow status checks to private/LAN addresses. Enable only on a trusted development machine.
-
-### ChatGPT connection
-
-ChatGPT custom MCP connections require a reachable HTTPS endpoint or a supported secure tunnel. Do not expose this development server directly to the public internet: this initial version is localhost-only and does not yet implement production OAuth/Bearer authentication, per-user authorization, or deployment hardening.
-
-ChatGPT custom MCP connection availability depends on the ChatGPT plan, workspace permissions, and client. Current OpenAI guidance lists custom MCP server connections for Business and Enterprise/Edu on ChatGPT web; direct custom MCP connections are not supported on mobile. Check current account/workspace availability before attempting connection.
-
-## 2. Fabric mod — Single Player
-
-The existing Fabric mod remains the Single Player integration:
-
-- Minecraft Java 1.21.11
+- Minecraft Java Edition 1.21.11
 - Fabric Loader / Fabric API
 - Java 21
-- Existing `/ai <message>` command
-- Existing backend and OpenAI/local provider support
+- Package: `com.eka.connector`
+- In-game `/ai <message>` command
+- Backend providers: OpenAI Responses API or an Ollama-compatible local AI server
 
-The mod currently sends basic player/world context to the AI backend. It does not yet give the AI control of the player, inventory, movement, blocks, or combat. Those capabilities need explicit, permissioned game adapters and must be implemented separately.
+The Fabric mod does not contain an MCP server. The ChatGPT MCP implementation is maintained in the separate repository below.
 
-## 3. Multiplayer without a Minecraft mod
+## 2. Separate ChatGPT Plugin
 
-The intended Multiplayer path is a separate headless Minecraft Java Bot Client controlled through MCP. The bot client must authenticate with its own authorized Minecraft account and join only servers that permit it.
+[Minecraft AI ChatGPT Plugin](https://github.com/SJLauncherDev/Minecraft-AI-ChatGPT-Plugin)
 
-**Not implemented yet:** Microsoft Device Code authentication, secure bot-account token storage, player login, join/leave tools, in-game bot chat, and verified join/disconnect events. The current `check_minecraft_server` tool is status-only. It must never report that the AI joined.
+That repository owns the MCP server, Minecraft server status tools, and the future headless multiplayer bot service. The bot client compatibility probe is maintained there too; it is not bundled into the Fabric mod.
 
-## Safety and privacy
+## 3. Multiplayer design
 
-- Never paste Microsoft passwords, access tokens, refresh tokens, or OpenAI API keys into ChatGPT chat or Minecraft commands.
-- Keep API keys and bot credentials on the backend / protected credential store.
-- Do not bypass online authentication, server allowlists, bans, anti-cheat, or server rules.
-- Add authenticated HTTPS, authorization, rate limits, audit logs, and user confirmation before enabling remote join or gameplay write actions.
+The AI multiplayer player must be a second, independent Minecraft Java client session. It must not impersonate the human player's client or reuse the human player's credentials.
+
+Planned account options:
+- **Microsoft:** interactive Device Code sign-in, Minecraft profile/entitlement validation, and protected token storage.
+- **Offline:** only for a server whose owner explicitly authorizes the AI profile and confirms offline-mode authentication.
+
+Planned modes:
+- **Co-Player:** follows the human player's requests.
+- **Independent AI:** works toward a user-approved goal with pause/stop controls.
+
+These account and multiplayer features are not implemented in the Fabric mod. The plugin must report a successful join only after a real server-side login/join event is observed. A status ping or connection attempt is never proof of a join.
+
+## Security
+
+- Never put Microsoft passwords, OAuth tokens, or API keys in chat, commands, logs, or Git.
+- Never reuse the human player's Minecraft session for the AI identity.
+- Do not bypass online authentication, whitelist, bans, anti-cheat, permissions, or server rules.
+- Keep remote backends behind authenticated HTTPS and enforce explicit authorization.
