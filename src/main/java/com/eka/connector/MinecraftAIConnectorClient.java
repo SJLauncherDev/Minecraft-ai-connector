@@ -48,6 +48,22 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (MEMORY_TOKEN.isEmpty() || client.player == null || client.level == null) {
+                lastInventorySnapshotKey = "";
+                return;
+            }
+            Player player = client.player;
+            String playerUuid = player.getUUID().toString();
+            String worldId = player.level().dimension().toString();
+            String playerName = player.getName().getString();
+            JsonArray inventory = captureInventory(player);
+            String snapshotKey = playerUuid + "|" + worldId + "|" + inventory;
+            if (!snapshotKey.equals(lastInventorySnapshotKey)) {
+                lastInventorySnapshotKey = snapshotKey;
+                sendInventorySnapshot(playerUuid, worldId, playerName, inventory);
+            }
+        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(
                 ClientCommandManager.literal("ai")
