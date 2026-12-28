@@ -137,6 +137,29 @@ Optional JVM properties:
 
 Use `provider=openai` for the OpenAI API. Omit the model property to use the backend's configured default. The backend host must be reachable from the device running Minecraft; on Android, `127.0.0.1` refers to the Android device itself, not another computer on your Wi-Fi network.
 
+### Connect inventory memory to the hosted ChatGPT MCP service
+
+The separate Render service accepts inventory snapshots at:
+
+```
+https://minecraft-ai-chatgpt-plugin.onrender.com/memory/snapshot
+```
+
+Configure these JVM properties in the Minecraft launcher's Java arguments:
+
+```
+-Dminecraftaiconnector.memoryUrl=https://minecraft-ai-chatgpt-plugin.onrender.com/memory/snapshot
+-Dminecraftaiconnector.memoryToken=YOUR_RENDER_MEMORY_TOKEN
+```
+
+Get the token from the Render service's private environment settings (`MINECRAFT_AI_MEMORY_TOKEN`). Never put the real token in this repository, a public issue, screenshots, or chat. Keep it private and only configure it in a trusted local launcher profile. If it is exposed, rotate it in Render and update the launcher configuration.
+
+The mod already sends the required `Authorization: Bearer` header. The player must first create and confirm their Minecraft AI memory account through the ChatGPT MCP tools before snapshots can be associated with that UUID.
+
+**Important separation:** the Render MCP service provides ChatGPT tools and the authenticated `/memory/snapshot` endpoint. It does **not** provide the Fabric mod's `/chat` API. Keep `minecraftaiconnector.backendUrl` pointed at a separately running/deployed instance of this repository's `backend/app.py` service if you want the in-game `/ai` command. Do not point `backendUrl` at the MCP `/mcp` endpoint.
+
+**Free Render limitation:** the current Render Free deployment stores SQLite data on ephemeral storage. Inventory snapshots may be lost after restarts or redeploys until a persistent external database is integrated.
+
 In Minecraft:
 
 ```
