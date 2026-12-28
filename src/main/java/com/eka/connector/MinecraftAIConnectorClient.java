@@ -42,6 +42,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         ""
     ).trim();
     private static String lastInventorySnapshotKey = "";
+    private static long lastInventorySnapshotTick = Long.MIN_VALUE;
     private static final HttpClient HTTP = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(10))
         .build();
@@ -51,6 +52,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (MEMORY_TOKEN.isEmpty() || client.player == null || client.level == null) {
                 lastInventorySnapshotKey = "";
+                lastInventorySnapshotTick = Long.MIN_VALUE;
                 return;
             }
             Player player = client.player;
@@ -59,8 +61,13 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             String playerName = player.getName().getString();
             JsonArray inventory = captureInventory(player);
             String snapshotKey = playerUuid + "|" + worldId + "|" + inventory;
-            if (!snapshotKey.equals(lastInventorySnapshotKey)) {
+            long currentTick = client.level.getGameTime();
+            boolean inventoryChanged = !snapshotKey.equals(lastInventorySnapshotKey);
+            boolean refreshDue = lastInventorySnapshotTick == Long.MIN_VALUE
+                || currentTick - lastInventorySnapshotTick >= 200;
+            if (inventoryChanged || refreshDue) {
                 lastInventorySnapshotKey = snapshotKey;
+                lastInventorySnapshotTick = currentTick;
                 sendInventorySnapshot(playerUuid, worldId, playerName, inventory);
             }
         });
