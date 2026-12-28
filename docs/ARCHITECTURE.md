@@ -1,91 +1,66 @@
-# Minecraft AI Connector — Architecture
+# Minecraft AI Connector — Project Architecture
 
-## Approved product decisions
+## Repository boundaries
 
-- Minecraft Java Edition 1.21.11
-- Fabric mod, Java 21
-- AI join mode: **Separate Player**
-- Integrations: **MCP-compatible external tools + Minecraft Fabric Mods**
-- Existing `/ai <message>` command and OpenAI/Local provider support must remain working.
+This repository owns the **Minecraft AI Connector Fabric Mod** and its small AI chat backend.
 
-## Core architecture
+The separate [Minecraft AI ChatGPT Plugin](https://github.com/SJLauncherDev/Minecraft-AI-ChatGPT-Plugin) owns the MCP server and the future headless multiplayer bot service. Do not add MCP server code or the headless bot runtime to this Fabric Mod repository.
+
+## Fabric Mod — Single Player chat
 
 ```text
-Minecraft human player
-  └─ Fabric connector mod
-       ├─ Chat UI / conversation client
-       ├─ Game Context Bridge
-       ├─ Mod Capability Registry
-       └─ Secure backend client
-              │ HTTPS / authenticated WebSocket
-              ▼
-       Minecraft AI Connector backend
-         ├─ Conversation Manager
-         ├─ AI Orchestrator (OpenAI / Local)
-         ├─ MCP Client + Plugin Registry
-         ├─ Tool Permission Manager
-         ├─ AI Player Session Manager
-         └─ Bot Gateway
-                │
-                ▼
-       Separate headless Minecraft Java client
-         └─ Joins the same server as a distinct player
+Minecraft Java 1.21.11 + Fabric
+  └─ Minecraft AI Connector
+       ├─ /ai <message> client command
+       ├─ Minimal game-context capture
+       └─ HTTP backend client
+              |
+              v
+       FastAPI AI chat backend
+         ├─ OpenAI Responses API provider
+         └─ Ollama-compatible local provider
 ```
 
-## Separate-player design
+The current mod sends a player's message and basic context (dimension, position, health, hunger) to the backend. It displays the AI response in Minecraft chat.
 
-A separate AI player is a second Minecraft client session. It is not a fake player created inside the human player's Fabric client. The bot gateway must run a distinct client process/session and connect to the same multiplayer server.
+The current mod does not yet control movement, inventory, block placement, mining, or combat. Those capabilities require explicit Fabric game adapters, typed actions, permission checks, and a global stop control.
 
-For an integrated single-player world, the world must be opened to LAN (or hosted as a server) before a second client can join. For a remote server, the server must permit the bot account and its connection. The connector must never bypass server authentication, whitelist, anti-cheat, or server rules.
+## ChatGPT MCP Plugin — separate repository
 
-The exact bot-client implementation is an engineering spike, not yet selected. Before choosing a protocol library, verify Minecraft 1.21.11 protocol support, Microsoft authentication flow, chat signing requirements, reconnect behavior, and compatibility with the target server. Do not store Microsoft passwords or session tokens in the mod or source repository.
+The Plugin repository owns:
+- MCP tools for Minecraft Java server status.
+- Host and port parsing for server addresses.
+- The isolated Java 21 Minecraft 1.21.11 bot-client compatibility module.
+- Future Microsoft Device Code authentication and protected token storage.
+- Future owner-authorized Offline profiles, bot session lifecycle, and multiplayer behavior modes.
 
-## Chat and join flow
+The Plugin and Mod are independent projects. A documented, authenticated API may connect them later, but neither repository should depend on the other's build.
 
-1. User asks in chat: "Will you join my Minecraft world?"
-2. AI responds conversationally and explains that it can join once the world/server is ready.
-3. Backend checks server address/session availability and the configured bot identity.
-4. Backend asks for explicit confirmation before connecting the separate player.
-5. Bot Gateway starts or connects the separate client session.
-6. AI reports success only after the server confirms the bot has joined.
-7. Conversation continues with the AI receiving permitted game observations and issuing allow-listed actions.
+## Multiplayer identity and modes
 
-Never claim that the AI has joined before a successful server-side join confirmation.
+The multiplayer AI must be a second, independent Minecraft Java client session. It must not impersonate the human player's Fabric client or reuse the human player's Minecraft session.
 
-## Plugin and mod integration
+Account targets:
+- **Microsoft:** interactive Device Code sign-in, Minecraft profile/entitlement validation, and protected token storage.
+- **Offline:** only for an explicitly authorized private/test server whose operator confirms offline-mode authentication. Offline identity is not proof of ownership.
 
-### External plugins / tools
-- Use MCP-compatible servers and explicitly configured API adapters.
-- Provide a registry with enable/disable, health status, declared capabilities, and per-tool permissions.
-- Treat tool output as untrusted data; it cannot override system instructions or permission policy.
-- Do not assume ChatGPT app-connected services or legacy ChatGPT plugins are automatically available to the OpenAI API. Each external service needs its own authorized MCP connection or API credentials configured outside the Minecraft client.
-- Keep secrets on the backend; never put provider or service credentials in the mod JAR.
+Mode targets:
+- **Co-Player:** follows the human player's requests.
+- **Independent AI:** works toward user-approved goals with bounded actions and pause/stop controls.
 
-### Minecraft mods
-- Detect installed Fabric mods and their declared integration capabilities where possible.
-- Integrate only through documented APIs or explicit adapters; a mod being installed does not automatically make all of its features callable by AI.
-- Expose narrow, typed capabilities rather than arbitrary Java execution.
-- Require user confirmation for consequential actions and enforce server permissions.
+Both modes use the same separate AI identity/session. Switching modes changes behavior policy, not account identity.
 
-## Security boundaries
+## Truthful session state
 
-- The backend authenticates the human connector and bot session.
-- Use HTTPS for remote backend connections and authenticated WebSocket only where real-time events require it.
-- Keep OpenAI and third-party API keys server-side.
-- Use least-privilege tool scopes, allow-lists, rate limits, audit logs, and a global stop/disconnect control.
-- Never expose an unauthenticated public backend.
-- Respect server rules, account terms, privacy, and other players' consent.
+A server status response is not a login. A successful TCP connection is not a login. A configured account is not a login.
 
-## Delivery phases
+The Plugin may report `JOINED` only after its real client session receives the server's login/join confirmation. It must report authentication rejection, version mismatch, disconnect, and timeout distinctly. Never silently downgrade Microsoft authentication to Offline.
 
-1. **Architecture + compatibility spike** — document the separate-client design and verify 1.21.11 bot-client options.
-2. **Conversation/session foundation** — conversation IDs, persistent history, streaming, and backend authentication without breaking `/ai`.
-3. **MCP/plugin manager** — configure and test one harmless read-only MCP tool first.
-4. **Fabric mod capability bridge** — discover declared adapters and expose safe read-only world context.
-5. **Separate AI player prototype** — connect a dedicated bot session to a local test server and verify actual join/leave events.
-6. **Gameplay action system** — allow-listed actions, confirmation gates, rate limits, and stop control.
-7. **End-to-end testing** — test single-player LAN, dedicated server, reconnect, denied permissions, and provider failures.
+## Security
 
-## Current implementation status
-
-The repository currently contains a Fabric client command and a FastAPI chat backend with OpenAI Responses API and an Ollama-compatible local provider. It does **not** yet contain a separate bot client, MCP client, plugin manager, mod capability registry, or in-game ChatGPT-style chat screen. The existing build must remain green while these are added incrementally.
+- Keep OpenAI API keys on the Mod backend, not in the Fabric JAR.
+- Keep Microsoft credentials/tokens in a protected store in the Plugin service, never in chat, game commands, logs, or Git.
+- Do not reuse the human player's Minecraft credentials.
+- Do not bypass online authentication, whitelist, bans, anti-cheat, permissions, or server rules.
+- Require explicit authorization before connecting an AI identity or performing consequential gameplay actions.
+- Remote services require authenticated HTTPS, authorization, rate limits, audit logs, and a stop/disconnect control.
