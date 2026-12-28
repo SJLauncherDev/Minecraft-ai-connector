@@ -2,6 +2,9 @@ package com.eka.connector;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonArray;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -21,7 +24,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         "minecraftaiconnector.backendUrl",
         "http://127.0.0.1:8000/chat"
     );
-    private static final String PROVIDER = System.getProperty(
+    private static final String MEMORY_URL = System.getProperty(\n        "minecraftaiconnector.memoryUrl",\n        "http://127.0.0.1:8000/memory/snapshot"\n    );\n    private static final String MEMORY_TOKEN = System.getProperty(\n        "minecraftaiconnector.memoryToken",\n        ""\n    ).trim();\n    private static final String PROVIDER = System.getProperty(
         "minecraftaiconnector.provider",
         "openai"
     ).trim().toLowerCase();
@@ -57,6 +60,49 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         );
     }
 
+    private static JsonArray captureInventory(Player player) {
+        JsonArray inventory = new JsonArray();
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            JsonObject item = new JsonObject();
+            item.addProperty("item_id", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            item.addProperty("count", stack.getCount());
+            item.addProperty("slot", slot);
+            inventory.add(item);
+        }
+        return inventory;
+    }
+
+    private static void sendInventorySnapshot(
+        String playerUuid, String worldId, String playerName, JsonArray inventory
+    ) {
+        if (MEMORY_TOKEN.isEmpty()) {
+            return;
+        }
+        JsonObject snapshot = new JsonObject();
+        snapshot.addProperty("player_uuid", playerUuid);
+        snapshot.addProperty("player_name", playerName);
+        snapshot.addProperty("world_id", worldId);
+        snapshot.add("inventory", inventory);
+        CompletableFuture.runAsync(() -> {
+            try {
+                HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(MEMORY_URL))
+                    .timeout(Duration.ofSeconds(15))
+                    .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + MEMORY_TOKEN)
+                    .POST(HttpRequest.BodyPublishers.ofString(snapshot.toString()))
+                    .build();
+                HTTP.send(request, HttpResponse.BodyHandlers.discarding());
+            } catch (Exception ignored) {
+                // Memory sync is best-effort; never interrupt Minecraft gameplay.
+            }
+        });
+    }
+
     private static void askBackend(String message) {
         JsonObject payload = new JsonObject();
         payload.addProperty("message", message);
@@ -69,13 +115,19 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         Player player = minecraft.player;
         if (player != null && minecraft.level != null) {
             JsonObject gameContext = new JsonObject();
-            gameContext.addProperty("dimension", player.level().dimension().toString());
+            String playerUuid = player.getUUID().toString();
+            String playerName = player.getName().getString();
+            String worldId = player.level().dimension().toString();
+            gameContext.addProperty("player_name", playerName);
+            gameContext.addProperty("player_uuid", playerUuid);
+            gameContext.addProperty("world_id", worldId);
+            gameContext.addProperty("dimension", worldId);
             gameContext.addProperty("x", player.getX());
             gameContext.addProperty("y", player.getY());
             gameContext.addProperty("z", player.getZ());
             gameContext.addProperty("health", player.getHealth());
             gameContext.addProperty("hunger", player.getFoodData().getFoodLevel());
-            payload.add("game_context", gameContext);
+            payload.add("game_context", gameContext);\n            JsonArray inventory = captureInventory(player);\n            payload.add("inventory", inventory);\n            sendInventorySnapshot(playerUuid, worldId, playerName, inventory);
         }
 
         CompletableFuture.supplyAsync(() -> {
