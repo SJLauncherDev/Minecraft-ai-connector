@@ -128,7 +128,10 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             gameContext.addProperty("z", player.getZ());
             gameContext.addProperty("health", player.getHealth());
             gameContext.addProperty("hunger", player.getFoodData().getFoodLevel());
-            payload.add("game_context", gameContext);\n            JsonArray inventory = captureInventory(player);\n            payload.add("inventory", inventory);\n            sendInventorySnapshot(playerUuid, worldId, playerName, inventory);
+            payload.add("game_context", gameContext);
+            JsonArray inventory = captureInventory(player);
+            payload.add("inventory", inventory);
+            sendInventorySnapshot(playerUuid, worldId, playerName, inventory);
         }
 
         CompletableFuture.supplyAsync(() -> {
