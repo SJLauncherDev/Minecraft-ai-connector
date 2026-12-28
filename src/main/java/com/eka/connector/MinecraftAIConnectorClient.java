@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 
 public final class MinecraftAIConnectorClient implements ClientModInitializer {
     private static final String BACKEND_URL = System.getProperty(
@@ -47,11 +48,24 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
     }
 
     private static void askBackend(String message) {
+        JsonObject payload = new JsonObject();
+        payload.addProperty("message", message);
+
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.player;
+        if (player != null && minecraft.level != null) {
+            JsonObject gameContext = new JsonObject();
+            gameContext.addProperty("dimension", player.level().dimension().location().toString());
+            gameContext.addProperty("x", player.getX());
+            gameContext.addProperty("y", player.getY());
+            gameContext.addProperty("z", player.getZ());
+            gameContext.addProperty("health", player.getHealth());
+            gameContext.addProperty("hunger", player.getFoodData().getFoodLevel());
+            payload.add("game_context", gameContext);
+        }
+
         CompletableFuture.supplyAsync(() -> {
             try {
-                JsonObject payload = new JsonObject();
-                payload.addProperty("message", message);
-
                 HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(BACKEND_URL))
                     .timeout(Duration.ofSeconds(60))
@@ -76,19 +90,19 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
                 throw new RuntimeException(exception.getMessage(), exception);
             }
         }).whenComplete((reply, error) -> Minecraft.getInstance().execute(() -> {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.player == null) {
+            Minecraft currentMinecraft = Minecraft.getInstance();
+            if (currentMinecraft.player == null) {
                 return;
             }
 
             if (error != null) {
                 Throwable cause = error.getCause() != null ? error.getCause() : error;
-                minecraft.player.displayClientMessage(
+                currentMinecraft.player.displayClientMessage(
                     Component.literal("[Minecraft AI] Connection failed: " + cause.getMessage()),
                     false
                 );
             } else {
-                minecraft.player.displayClientMessage(
+                currentMinecraft.player.displayClientMessage(
                     Component.literal("[Minecraft AI] " + reply),
                     false
                 );
