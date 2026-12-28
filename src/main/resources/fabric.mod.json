@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "sjchatgptai",
+  "version": "${version}",
+  "name": "SJ ChatGPT AI",
+  "description": "A ChatGPT-powered AI player project for Minecraft Java Edition.",
+  "authors": [
+    "SJLauncherDev"
+  ],
+  "contact": {
+    "sources": "https://github.com/SJLauncherDev/SJ-ChatGPT-AI-"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.sj.chatgptai.SJChatGPTAI"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
