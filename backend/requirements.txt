@@ -2,4 +2,3 @@ fastapi
 uvicorn[standard]
 openai
 httpx
-mcp>=2.0,<3.0
