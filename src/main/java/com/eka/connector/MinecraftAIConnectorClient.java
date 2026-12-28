@@ -25,7 +25,15 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         "minecraftaiconnector.backendUrl",
         "http://127.0.0.1:8000/chat"
     );
-    private static final String MEMORY_URL = System.getProperty(\n        "minecraftaiconnector.memoryUrl",\n        "http://127.0.0.1:8000/memory/snapshot"\n    );\n    private static final String MEMORY_TOKEN = System.getProperty(\n        "minecraftaiconnector.memoryToken",\n        ""\n    ).trim();\n    private static final String PROVIDER = System.getProperty(
+    private static final String MEMORY_URL = System.getProperty(
+        "minecraftaiconnector.memoryUrl",
+        "http://127.0.0.1:8000/memory/snapshot"
+    );
+    private static final String MEMORY_TOKEN = System.getProperty(
+        "minecraftaiconnector.memoryToken",
+        ""
+    ).trim();
+    private static final String PROVIDER = System.getProperty(
         "minecraftaiconnector.provider",
         "openai"
     ).trim().toLowerCase();
@@ -33,7 +41,8 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         "minecraftaiconnector.model",
         ""
     ).trim();
-    private static String lastInventorySnapshotKey = \"\";\n    private static final HttpClient HTTP = HttpClient.newBuilder()
+    private static String lastInventorySnapshotKey = "";
+    private static final HttpClient HTTP = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(10))
         .build();
 
