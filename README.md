@@ -24,14 +24,17 @@ An AI co-player connector mod for Minecraft Java Edition **1.21.11**, built with
 - [ ] Independent AI mode
 - [ ] Minecraft Bedrock Edition support (future)
 
-## ChatGPT Plugin (MCP) and Single Player Mod
+## Related project: ChatGPT MCP Plugin
 
-The project now includes an initial ChatGPT MCP server alongside the existing Fabric mod.
+The ChatGPT integration is maintained as a **separate project and repository**. This repository contains the Fabric mod only.
 
-- MCP tools: connector health, Minecraft AI chat, and Java server status ping.
-- Multiplayer bot login/join is **not implemented yet**; the status tool does not join a server.
-- Fabric mod: existing `/ai <message>` command for Single Player conversations.
-- AI-controlled Single Player movement/actions are not implemented yet.
+- [Minecraft AI ChatGPT Plugin](https://github.com/SJLauncherDev/Minecraft-AI-ChatGPT-Plugin) — standalone MCP server for ChatGPT integration and future multiplayer bot services.
+- [Plugin README and setup](https://github.com/SJLauncherDev/Minecraft-AI-ChatGPT-Plugin#readme)
+- This repository — Fabric mod for in-game AI, including the `/ai <message>` command.
+
+The two projects may communicate through a documented API later, but neither is required to build the other.
+
+AI-controlled Single Player movement/actions and multiplayer co-player features are not implemented yet.
 
 See [ChatGPT MCP and Mod setup](docs/CHATGPT_MCP_AND_MOD.md) for local setup, connection requirements, and current limitations.
 
