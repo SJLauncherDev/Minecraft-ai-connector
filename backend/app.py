@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="SJ ChatGPT AI Backend")
+app = FastAPI(title="Minecraft AI Connector Backend")
 MODEL = os.environ.get("OPENAI_MODEL", "gpt-6.3-astra")
 
 
@@ -14,7 +14,7 @@ class ChatRequest(BaseModel):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "sj-chatgpt-ai-backend"}
+    return {"status": "ok", "service": "minecraft-ai-connector"}
 
 
 @app.post("/chat")
@@ -28,7 +28,7 @@ async def chat(request: ChatRequest):
         response = await client.responses.create(
             model=MODEL,
             instructions=(
-                "You are SJ AI, a helpful Minecraft co-player. "
+                "You are Minecraft AI Connector, a helpful Minecraft co-player. "
                 "Answer clearly and briefly. Give safe, practical Minecraft gameplay advice."
             ),
             input=request.message,
