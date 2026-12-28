@@ -94,7 +94,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
     }
 
     private static String resolveWorldId(Minecraft client) {
-        String dimension = client.level.dimension().location().toString();
+        String dimension = client.level.dimension().toString();
         if (client.getSingleplayerServer() != null) {
             return client.getSingleplayerServer().getWorldData().getLevelName() + "|" + dimension;
         }
