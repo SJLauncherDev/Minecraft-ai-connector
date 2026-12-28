@@ -1,4 +1,4 @@
-name: Build Fabric Mod
+name: Build Minecraft AI Connector
 
 on:
   push:
@@ -34,6 +34,6 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: sj-chatgpt-ai-fabric-1.21.11
+          name: minecraft-ai-connector-fabric-1.21.11
           path: build/libs/*.jar
           if-no-files-found: error
