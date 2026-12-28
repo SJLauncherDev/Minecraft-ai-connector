@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "sjchatgptai",
   "version": "${version}",
-  "name": "SJ ChatGPT AI",
+  "name": "Minecraft AI Connector",
   "description": "A ChatGPT-powered AI player project for Minecraft Java Edition.",
   "authors": [
     "SJLauncherDev"
