@@ -69,7 +69,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         Player player = minecraft.player;
         if (player != null && minecraft.level != null) {
             JsonObject gameContext = new JsonObject();
-            gameContext.addProperty("dimension", player.level().dimension().location().toString());
+            gameContext.addProperty("dimension", player.level().dimension().toString());
             gameContext.addProperty("x", player.getX());
             gameContext.addProperty("y", player.getY());
             gameContext.addProperty("z", player.getZ());
