@@ -57,7 +57,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             }
             Player player = client.player;
             String playerUuid = player.getUUID().toString();
-            String worldId = player.level().getLevelData().getLevelName() + "|" + player.level().dimension().toString();
+            String worldId = resolveWorldId(client);
             String playerName = player.getName().getString();
             JsonArray inventory = captureInventory(player);
             String snapshotKey = playerUuid + "|" + worldId + "|" + inventory;
@@ -91,6 +91,17 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
                     )
             )
         );
+    }
+
+    private static String resolveWorldId(Minecraft client) {
+        String dimension = client.level.dimension().location().toString();
+        if (client.getSingleplayerServer() != null) {
+            return client.getSingleplayerServer().getWorldData().getLevelName() + "|" + dimension;
+        }
+        if (client.getCurrentServer() != null) {
+            return client.getCurrentServer().ip + "|" + dimension;
+        }
+        return "unknown|" + dimension;
     }
 
     private static JsonArray captureInventory(Player player) {
@@ -150,7 +161,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             JsonObject gameContext = new JsonObject();
             String playerUuid = player.getUUID().toString();
             String playerName = player.getName().getString();
-            String worldId = player.level().dimension().toString();
+            String worldId = resolveWorldId(minecraft);
             gameContext.addProperty("player_name", playerName);
             gameContext.addProperty("player_uuid", playerUuid);
             gameContext.addProperty("world_id", worldId);
