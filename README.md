@@ -18,7 +18,7 @@ An AI co-player connector mod for Minecraft Java Edition **1.21.11**, built with
 - [ ] Test the complete mod-to-backend connection
 - [ ] In-game settings screen for provider and model selection
 - [ ] Universal configuration for different launchers
-- [ ] AI player profile and persistent memory
+- [x] Minecraft player UUID identity and inventory snapshot reporting\n- [x] Persistent memory sync when inventory changes (requires configured memory endpoint/token)\n- [ ] Chest contents and crafting-specific event capture\n- [ ] AI player profile UI
 - [ ] Observe the Minecraft world and perform gameplay actions
 - [ ] Multiplayer co-player mode
 - [ ] Independent AI mode
@@ -143,7 +143,7 @@ In Minecraft:
 /ai Hello! What should we do in this world?
 ```
 
-The response is shown in the in-game chat.
+The response is shown in the in-game chat. When the persistent memory endpoint and token are configured, the mod also sends a snapshot whenever the player's inventory changes. The server links snapshots to the Minecraft UUID after the player has created and confirmed their AI memory account through the connected MCP tools. The token must be supplied at runtime and is not embedded in the JAR.
 
 ## Security and billing
 
