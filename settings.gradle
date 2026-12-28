@@ -8,4 +8,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'SJ-ChatGPT-AI'
+rootProject.name = 'Minecraft-AI-Connector'
