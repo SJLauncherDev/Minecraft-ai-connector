@@ -34,6 +34,10 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         "minecraftaiconnector.memoryToken",
         ""
     ).trim();
+    private static final String BACKEND_TOKEN = System.getProperty(
+        "minecraftaiconnector.backendToken",
+        ""
+    ).trim();
     private static final String PROVIDER = System.getProperty(
         "minecraftaiconnector.provider",
         "openai"
@@ -246,6 +250,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
                     .uri(URI.create(BACKEND_URL))
                     .timeout(Duration.ofSeconds(130))
                     .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + BACKEND_TOKEN)
                     .POST(HttpRequest.BodyPublishers.ofString(payload.toString()))
                     .build();
 
