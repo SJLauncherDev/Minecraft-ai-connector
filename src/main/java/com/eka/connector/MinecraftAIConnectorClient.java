@@ -68,7 +68,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             if (inventoryChanged || refreshDue) {
                 lastInventorySnapshotKey = snapshotKey;
                 lastInventorySnapshotTick = currentTick;
-                sendInventorySnapshot(playerUuid, worldId, playerName, inventory);
+                sendInventorySnapshot(playerUuid, worldId, playerName, inventory, captureGameContext(player, client));
             }
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
@@ -120,8 +120,21 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         return inventory;
     }
 
+    private static JsonObject captureGameContext(Player player, Minecraft client) {
+        JsonObject context = new JsonObject();
+        context.addProperty("dimension", client.level.dimension().location().toString());
+        context.addProperty("x", player.getX());
+        context.addProperty("y", player.getY());
+        context.addProperty("z", player.getZ());
+        context.addProperty("health", player.getHealth());
+        context.addProperty("hunger", player.getFoodData().getFoodLevel());
+        context.addProperty("experience_level", player.experienceLevel);
+        return context;
+    }
+
     private static void sendInventorySnapshot(
-        String playerUuid, String worldId, String playerName, JsonArray inventory
+        String playerUuid, String worldId, String playerName, JsonArray inventory,
+        JsonObject gameContext
     ) {
         if (MEMORY_TOKEN.isEmpty()) {
             return;
@@ -131,6 +144,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         snapshot.addProperty("player_name", playerName);
         snapshot.addProperty("world_id", worldId);
         snapshot.add("inventory", inventory);
+        snapshot.add("game_context", gameContext);
         CompletableFuture.runAsync(() -> {
             try {
                 HttpRequest request = HttpRequest.newBuilder()
@@ -174,7 +188,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             payload.add("game_context", gameContext);
             JsonArray inventory = captureInventory(player);
             payload.add("inventory", inventory);
-            sendInventorySnapshot(playerUuid, worldId, playerName, inventory);
+            sendInventorySnapshot(playerUuid, worldId, playerName, inventory, captureGameContext(player, minecraft));
         }
 
         CompletableFuture.supplyAsync(() -> {
