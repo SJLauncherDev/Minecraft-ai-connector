@@ -14,6 +14,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -46,6 +47,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         "minecraftaiconnector.model",
         ""
     ).trim();
+    private static final PrivacySettings PRIVACY = PrivacySettings.load();
     private static String lastInventorySnapshotKey = "";
     private static long lastInventorySnapshotTick = Long.MIN_VALUE;
     private static final HttpClient HTTP = HttpClient.newBuilder()
@@ -55,7 +57,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (MEMORY_TOKEN.isEmpty() || client.player == null || client.level == null) {
+            if (!PRIVACY.memorySync || MEMORY_TOKEN.isEmpty() || client.player == null || client.level == null) {
                 lastInventorySnapshotKey = "";
                 lastInventorySnapshotTick = Long.MIN_VALUE;
                 return;
@@ -64,8 +66,14 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             String playerUuid = player.getUUID().toString();
             String worldId = resolveWorldId(client);
             String playerName = player.getName().getString();
-            JsonArray inventory = captureInventory(player);
-            String snapshotKey = playerUuid + "|" + worldId + "|" + inventory;
+            JsonArray inventory = PRIVACY.inventorySync ? captureInventory(player) : new JsonArray();
+            JsonObject gameContext = PRIVACY.gameHistorySync ? captureGameContext(player, client) : new JsonObject();
+            if (PRIVACY.coordinatesSync) {
+                gameContext.addProperty("x", player.getX());
+                gameContext.addProperty("y", player.getY());
+                gameContext.addProperty("z", player.getZ());
+            }
+            String snapshotKey = playerUuid + "|" + worldId + "|" + inventory + "|" + gameContext;
             long currentTick = client.level.getGameTime();
             boolean inventoryChanged = !snapshotKey.equals(lastInventorySnapshotKey);
             boolean refreshDue = lastInventorySnapshotTick == Long.MIN_VALUE
@@ -91,7 +99,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
                             context.getSource().sendFeedback(
                                 Component.literal("[Minecraft AI] Thinking (" + PROVIDER + ")...")
                             );
-                            askBackend(message);
+                            if (message.equalsIgnoreCase("privacy")) {\n                                context.getSource().sendFeedback(Component.literal(PRIVACY.describe()));\n                                return 1;\n                            }\n                            askBackend(message);
                             return 1;
                         })
                     )
@@ -193,7 +201,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         snapshot.addProperty("world_id", worldId);
         snapshot.add("inventory", inventory);
         snapshot.add("game_context", gameContext);
-        if (commandTree != null && commandTree.has("children")
+        if (PRIVACY.gameHistorySync && commandTree != null && commandTree.has("children")
             && commandTree.getAsJsonArray("children").size() > 0) {
             snapshot.add("command_tree", commandTree);
         }
