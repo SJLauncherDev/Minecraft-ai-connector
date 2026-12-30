@@ -127,7 +127,7 @@ List models:
 - OpenAI: `GET /models?provider=openai`
 - Local: `GET /models?provider=local`
 
-Keep the backend on a trusted network. Before public hosting, add player authentication, request limits, abuse protection, and HTTPS. Do not expose an unauthenticated backend to the public internet.
+The `/chat` and `/models` endpoints require a shared Bearer token configured as `MINECRAFT_AI_BACKEND_TOKEN` on the backend and `-Dminecraftaiconnector.backendToken=...` in the Minecraft launcher. Requests are rate-limited per source IP (default 30 requests per minute per protected endpoint; configure with `BACKEND_RATE_LIMIT_PER_MINUTE`). `/health` remains public and returns no secrets. Use HTTPS for any traffic outside a trusted local network. The built-in rate limiter is process-local; deployments with multiple workers or instances should also enforce limits at the reverse proxy or hosting gateway.
 
 ## Configure the mod
 
@@ -141,11 +141,14 @@ Optional JVM properties:
 
 ```
 -Dminecraftaiconnector.backendUrl=http://YOUR_BACKEND_HOST:8000/chat
+-Dminecraftaiconnector.backendToken=YOUR_BACKEND_ACCESS_TOKEN
 -Dminecraftaiconnector.provider=local
 -Dminecraftaiconnector.model=llama3.2
 ```
 
 Use `provider=openai` for the OpenAI API. Omit the model property to use the backend's configured default. The backend host must be reachable from the device running Minecraft; on Android, `127.0.0.1` refers to the Android device itself, not another computer on your Wi-Fi network.
+
+Set `MINECRAFT_AI_BACKEND_TOKEN` in the backend environment to a long, randomly generated secret (at least 32 random bytes). Use the exact same value in `minecraftaiconnector.backendToken`. Do not commit or share the token. Rotate it by changing both values together. The backend rejects `/chat` and `/models` requests when the token is missing or incorrect.
 
 ### Connect inventory memory to the hosted ChatGPT MCP service
 
