@@ -87,6 +87,59 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(
+                ClientCommandManager.literal("aiprivacy")
+                    .executes(context -> {
+                        context.getSource().sendFeedback(Component.literal(PRIVACY.describe()));
+                        return 1;
+                    })
+                    .then(ClientCommandManager.literal("memory")
+                        .then(ClientCommandManager.literal("on").executes(context -> {
+                            PRIVACY.set("memory", true);
+                            context.getSource().sendFeedback(Component.literal("[Minecraft AI] Memory sync enabled."));
+                            return 1;
+                        }))
+                        .then(ClientCommandManager.literal("off").executes(context -> {
+                            PRIVACY.set("memory", false);
+                            context.getSource().sendFeedback(Component.literal("[Minecraft AI] Memory sync disabled."));
+                            return 1;
+                        })))
+                    .then(ClientCommandManager.literal("inventory")
+                        .then(ClientCommandManager.literal("on").executes(context -> {
+                            PRIVACY.set("inventory", true);
+                            context.getSource().sendFeedback(Component.literal("[Minecraft AI] Inventory sync enabled."));
+                            return 1;
+                        }))
+                        .then(ClientCommandManager.literal("off").executes(context -> {
+                            PRIVACY.set("inventory", false);
+                            context.getSource().sendFeedback(Component.literal("[Minecraft AI] Inventory sync disabled."));
+                            return 1;
+                        })))
+                    .then(ClientCommandManager.literal("coordinates")
+                        .then(ClientCommandManager.literal("on").executes(context -> {
+                            PRIVACY.set("coordinates", true);
+                            context.getSource().sendFeedback(Component.literal("[Minecraft AI] Coordinate sync enabled."));
+                            return 1;
+                        }))
+                        .then(ClientCommandManager.literal("off").executes(context -> {
+                            PRIVACY.set("coordinates", false);
+                            context.getSource().sendFeedback(Component.literal("[Minecraft AI] Coordinate sync disabled."));
+                            return 1;
+                        })))
+                    .then(ClientCommandManager.literal("history")
+                        .then(ClientCommandManager.literal("on").executes(context -> {
+                            PRIVACY.set("history", true);
+                            context.getSource().sendFeedback(Component.literal("[Minecraft AI] Game history sync enabled."));
+                            return 1;
+                        }))
+                        .then(ClientCommandManager.literal("off").executes(context -> {
+                            PRIVACY.set("history", false);
+                            context.getSource().sendFeedback(Component.literal("[Minecraft AI] Game history sync disabled."));
+                            return 1;
+                        })))
+            )
+        );
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+            dispatcher.register(
                 ClientCommandManager.literal("ai")
                     .then(ClientCommandManager.argument("message", StringArgumentType.greedyString())
                         .executes(context -> {
