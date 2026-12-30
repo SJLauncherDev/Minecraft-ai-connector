@@ -1,8 +1,13 @@
+import hmac
 import os
+import time
+from collections import defaultdict, deque
+from threading import Lock
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import JSONResponse
 from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
@@ -11,6 +16,54 @@ app = FastAPI(title="Minecraft AI Connector Backend")
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "").strip()
 LOCAL_AI_BASE_URL = os.environ.get("LOCAL_AI_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
 LOCAL_AI_MODEL = os.environ.get("LOCAL_AI_MODEL", "llama3.2")
+
+_RATE_LIMIT = max(1, int(os.environ.get("BACKEND_RATE_LIMIT_PER_MINUTE", "30")))
+_RATE_WINDOW_SECONDS = 60.0
+_RATE_LIMITS: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+_RATE_LOCK = Lock()
+
+
+def _configured_backend_token() -> str:
+    return os.environ.get("MINECRAFT_AI_BACKEND_TOKEN", "").strip()
+
+
+async def require_backend_token(authorization: str | None = Header(default=None)) -> None:
+    expected = _configured_backend_token()
+    if not expected:
+        raise HTTPException(status_code=503, detail="Backend access token is not configured")
+    scheme, separator, supplied = (authorization or "").partition(" ")
+    if not separator or scheme.lower() != "bearer" or not hmac.compare_digest(supplied.strip(), expected):
+        raise HTTPException(status_code=401, detail="Invalid or missing backend token", headers={"WWW-Authenticate": "Bearer"})
+
+
+@app.middleware("http")
+async def rate_limit_protected_routes(request: Request, call_next):
+    if request.url.path not in {"/chat", "/models"}:
+        return await call_next(request)
+
+    client_ip = request.client.host if request.client else "unknown"
+    key = (request.url.path, client_ip)
+    now = time.monotonic()
+    with _RATE_LOCK:
+        timestamps = _RATE_LIMITS[key]
+        while timestamps and now - timestamps[0] >= _RATE_WINDOW_SECONDS:
+            timestamps.popleft()
+        if len(timestamps) >= _RATE_LIMIT:
+            retry_after = max(1, int(_RATE_WINDOW_SECONDS - (now - timestamps[0])))
+            return JSONResponse(
+                {"detail": "Rate limit exceeded; try again shortly"},
+                status_code=429,
+                headers={"Retry-After": str(retry_after)},
+            )
+        timestamps.append(now)
+        # Bound memory if clients rotate source addresses.
+        if len(_RATE_LIMITS) > 2048:
+            stale_keys = [entry for entry, values in _RATE_LIMITS.items() if not values or now - values[-1] >= _RATE_WINDOW_SECONDS]
+            for entry in stale_keys[:1024]:
+                _RATE_LIMITS.pop(entry, None)
+
+    return await call_next(request)
+
 
 SYSTEM_PROMPT = (
     "You are Minecraft AI Connector, a helpful Minecraft co-player. "
@@ -42,7 +95,7 @@ async def health():
     return {"status": "ok", "service": "minecraft-ai-connector"}
 
 
-@app.get("/models")
+@app.get("/models", dependencies=[Depends(require_backend_token)])
 async def list_models(provider: Literal["openai", "local"] = Query(default="openai")):
     if provider == "openai":
         api_key = os.environ.get("OPENAI_API_KEY")
@@ -71,7 +124,7 @@ async def list_models(provider: Literal["openai", "local"] = Query(default="open
 
 
 @app.post("/chat")
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, _: None = Depends(require_backend_token)):
     context_text = (
         f"\nCurrent Minecraft game context (JSON): {request.game_context}"
         if request.game_context
