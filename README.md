@@ -7,6 +7,12 @@ An AI co-player connector mod for Minecraft Java Edition **1.21.11**, built with
 - **Java package:** `com.eka.connector`
 - **Repository:** [Minecraft-ai-connector](https://github.com/SJLauncherDev/Minecraft-ai-connector)
 
+## License
+
+Original project code owned by SJLauncherDev in this repository is licensed under the **Minecraft AI Connector License (MACL) v1.0**. See [LICENSE](LICENSE) for the complete terms.
+
+Commercial use, modification, redistribution, and sale are permitted when the license is followed. **Attribution to Minecraft AI Connector / SJLauncherDev is mandatory** when distributing the Software or modified versions. Modified distributions must identify their changes. Third-party components remain under their respective licenses; MACL does not relicense them.
+
 ## Current status
 
 - [x] Fabric mod project
@@ -18,8 +24,11 @@ An AI co-player connector mod for Minecraft Java Edition **1.21.11**, built with
 - [ ] Test the complete mod-to-backend connection
 - [ ] In-game settings screen for provider and model selection
 - [ ] Universal configuration for different launchers
-- [x] Minecraft player UUID identity and inventory snapshot reporting\n- [x] Persistent memory sync when inventory changes and periodic player-state refreshes (requires configured memory endpoint/token)
-- [x] Capture and sync the live Brigadier command tree advertised by the connected server (permission-scoped)\n- [ ] Chest contents and crafting-specific event capture\n- [ ] AI player profile UI
+- [x] Minecraft player UUID identity and inventory snapshot reporting
+- [x] Persistent memory sync when inventory changes and periodic player-state refreshes (requires configured memory endpoint/token)
+- [x] Capture and sync the live Brigadier command tree advertised by the connected server (permission-scoped)
+- [ ] Chest contents and crafting-specific event capture
+- [ ] AI player profile UI
 - [ ] Observe the Minecraft world and perform gameplay actions
 - [ ] Multiplayer co-player mode
 - [ ] Independent AI mode
