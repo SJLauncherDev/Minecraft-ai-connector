@@ -37,7 +37,7 @@ The ChatGPT integration is maintained as a **separate project and repository**. 
 - [Plugin README and setup](https://github.com/SJLauncherDev/Minecraft-AI-ChatGPT-Plugin#readme)
 - This repository — Fabric mod for in-game AI, including the `/ai <message>` command.
 
-The two projects may communicate through a documented API later, but neither is required to build the other.
+The two projects communicate through the authenticated memory snapshot endpoint when configured; neither is required to build the other.
 
 AI-controlled Single Player movement/actions and multiplayer co-player features are not implemented yet.
 
@@ -159,7 +159,7 @@ The mod already sends the required `Authorization: Bearer` header. Each snapshot
 
 **Important separation:** the Render MCP service provides ChatGPT tools and the authenticated `/memory/snapshot` endpoint. It does **not** provide the Fabric mod's `/chat` API. Keep `minecraftaiconnector.backendUrl` pointed at a separately running/deployed instance of this repository's `backend/app.py` service if you want the in-game `/ai` command. Do not point `backendUrl` at the MCP `/mcp` endpoint.
 
-**Free Render limitation:** the current Render Free deployment stores SQLite data on ephemeral storage. Inventory snapshots may be lost after restarts or redeploys until a persistent external database is integrated.
+**Persistence note:** configure Neon/PostgreSQL on the ChatGPT MCP service for persistent hosted memory. Do not assume local SQLite files on an ephemeral hosting service survive restarts or redeploys.
 
 In Minecraft:
 
