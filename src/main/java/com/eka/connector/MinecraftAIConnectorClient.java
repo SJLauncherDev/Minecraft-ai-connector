@@ -122,7 +122,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
 
     private static JsonObject captureGameContext(Player player, Minecraft client) {
         JsonObject context = new JsonObject();
-        context.addProperty("dimension", client.level.dimension().location().toString());
+        context.addProperty("dimension", client.level.dimension().toString());
         context.addProperty("x", player.getX());
         context.addProperty("y", player.getY());
         context.addProperty("z", player.getZ());
