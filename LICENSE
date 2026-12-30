@@ -1,0 +1,143 @@
+Minecraft AI Connector License (MACL) v1.0
+
+Copyright (c) 2026 SJLauncherDev
+
+This license applies only to original work owned by SJLauncherDev and identified as
+licensed under the Minecraft AI Connector License (MACL) v1.0 (the "Software").
+It does not replace or override licenses that apply to third-party components.
+
+1. Definitions
+
+"Software" means the copyrightable source code and other materials in this
+repository that are owned by SJLauncherDev and expressly made available under
+this License.
+
+"Distribute" means to make the Software or a derivative work available to
+another person, including by publishing, hosting, selling, or bundling it.
+
+"Derivative Work" means a modified version of the Software or a work based on
+the Software, to the extent recognized by applicable copyright law.
+
+2. Copyright License
+
+Subject to this License, SJLauncherDev grants you a worldwide, non-exclusive,
+perpetual, irrevocable, royalty-free copyright license to use, run, study,
+reproduce, modify, merge, publish, distribute, sublicense, and create
+Derivative Works of the Software, including for commercial purposes.
+
+You may sell the Software, modified versions, services based on it, and
+distributions that include it, provided that you comply with this License and
+all applicable third-party license terms.
+
+3. Mandatory Attribution
+
+You must retain all existing copyright, authorship, and license notices in
+source distributions.
+
+When you Distribute the Software or a Derivative Work, you must give clear and
+reasonable credit to:
+
+  Original project: Minecraft AI Connector
+  Original author: SJLauncherDev
+  License: Minecraft AI Connector License (MACL) v1.0
+
+For source distributions, include this attribution and a copy of this License
+in the distribution.
+
+For binary, packaged, hosted, or commercial distributions, include the
+attribution in accompanying documentation, a credits/about screen, or another
+prominent location reasonably visible to recipients or users. If the format
+does not support an in-product credit, accompanying documentation or a
+distribution page is sufficient.
+
+Attribution must not falsely suggest that SJLauncherDev created, approved,
+certified, or supports your changes or product.
+
+4. Modifications and Redistribution
+
+You may modify the Software and distribute modified versions, including
+commercially.
+
+If you distribute a modified version, you must clearly state that it has been
+modified, identify the modifications in a reasonable way, and avoid presenting
+the modified version as the unmodified official release.
+
+You must provide recipients with this License and preserve the required
+attribution. You may choose your own license for your original modifications,
+but you may not remove or narrow the rights granted by this License to the
+original Software.
+
+5. No Additional Restrictions
+
+You may not impose additional terms or technological restrictions that prevent
+recipients from exercising the rights granted by this License in the original
+Software.
+
+6. Third-Party Materials
+
+This License applies only to material owned by SJLauncherDev and expressly
+covered by it. Third-party libraries, assets, APIs, runtime files, fonts,
+graphics, trademarks, and other components remain subject to their own
+licenses and terms.
+
+You are responsible for identifying and complying with those terms. Nothing in
+this License grants rights to third-party material or permits its
+relicensing. Where a third-party license conflicts with this License, the
+third-party license governs that third-party material.
+
+7. Names, Logos, and Trademarks
+
+This License does not grant permission to use the names, logos, icons, or
+trademarks of SJLauncherDev or Minecraft AI Connector, except to the limited
+extent necessary to provide the attribution required by this License.
+
+You may accurately refer to the Software to describe compatibility or
+provenance, but you may not imply endorsement, affiliation, or official status
+without prior written permission.
+
+8. Patent Rights
+
+To the extent SJLauncherDev has the ability to grant patent rights that are
+necessarily infringed by its contribution to the Software, SJLauncherDev
+grants you a worldwide, non-exclusive, royalty-free patent license to make,
+use, sell, offer for sale, import, and otherwise transfer the Software.
+This grant does not cover patent claims arising from your modifications or
+from combinations with other material.
+
+9. Termination
+
+Your rights under this License terminate automatically if you materially
+violate its terms. If the violation is cured within 30 days after you become
+aware of it, your rights are reinstated, unless SJLauncherDev has notified you
+of a permanent termination for that violation. This section does not affect
+any rights that applicable law makes non-terminable.
+
+10. Disclaimer of Warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. YOU ACCEPT ALL RISK
+ARISING FROM USE OR DISTRIBUTION OF THE SOFTWARE.
+
+11. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING
+FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+12. Governing Law and Interpretation
+
+This License is intended to operate to the maximum extent permitted by
+applicable law. If any provision is held unenforceable, the remaining
+provisions will remain in effect. No failure to enforce a provision is a
+waiver of that provision.
+
+13. Entire License
+
+This License states the terms under which the covered Software is provided.
+Any separate written agreement signed by SJLauncherDev may grant additional
+rights or amend these terms for the parties to that agreement.
+
+END OF TERMS AND CONDITIONS
