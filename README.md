@@ -129,6 +129,18 @@ List models:
 
 The `/chat` and `/models` endpoints require a shared Bearer token configured as `MINECRAFT_AI_BACKEND_TOKEN` on the backend and `-Dminecraftaiconnector.backendToken=...` in the Minecraft launcher. Requests are rate-limited per source IP (default 30 requests per minute per protected endpoint; configure with `BACKEND_RATE_LIMIT_PER_MINUTE`). `/health` remains public and returns no secrets. Use HTTPS for any traffic outside a trusted local network. The built-in rate limiter is process-local; deployments with multiple workers or instances should also enforce limits at the reverse proxy or hosting gateway.
 
+## Privacy and memory sync controls
+
+All outbound Minecraft memory fields are **off by default**. The client stores these choices in `config/minecraft-ai-connector-privacy.json` and exposes in-game client commands:
+
+- `/aiprivacy` — show current privacy settings.
+- `/aiprivacy memory on|off` — master switch for background memory snapshots.
+- `/aiprivacy inventory on|off` — allow or block inventory data.
+- `/aiprivacy coordinates on|off` — allow or block player coordinates.
+- `/aiprivacy history on|off` — allow or block game-state details and the live command tree.
+
+The master Memory Sync switch must be on before background snapshots are sent. Each category is independently opt-in. Turning Memory Sync off stops further background snapshots; it does not delete data already stored by the MCP server. The `/ai` request sends only the inventory and game-context categories individually enabled above. The settings file is local to the Minecraft client; it does not contain authentication tokens.
+
 ## Configure the mod
 
 Default backend endpoint:
