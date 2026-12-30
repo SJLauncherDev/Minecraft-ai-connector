@@ -57,7 +57,8 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (!PRIVACY.memorySync || (!PRIVACY.inventorySync && !PRIVACY.coordinatesSync && !PRIVACY.gameHistorySync)\n                || MEMORY_TOKEN.isEmpty() || client.player == null || client.level == null) {
+            if (!PRIVACY.memorySync || (!PRIVACY.inventorySync && !PRIVACY.coordinatesSync && !PRIVACY.gameHistorySync)
+                || MEMORY_TOKEN.isEmpty() || client.player == null || client.level == null) {
                 lastInventorySnapshotKey = "";
                 lastInventorySnapshotTick = Long.MIN_VALUE;
                 return;
@@ -152,7 +153,11 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
                             context.getSource().sendFeedback(
                                 Component.literal("[Minecraft AI] Thinking (" + PROVIDER + ")...")
                             );
-                            if (message.equalsIgnoreCase("privacy")) {\n                                context.getSource().sendFeedback(Component.literal(PRIVACY.describe()));\n                                return 1;\n                            }\n                            askBackend(message);
+                            if (message.equalsIgnoreCase("privacy")) {
+                                context.getSource().sendFeedback(Component.literal(PRIVACY.describe()));
+                                return 1;
+                            }
+                            askBackend(message);
                             return 1;
                         })
                     )
