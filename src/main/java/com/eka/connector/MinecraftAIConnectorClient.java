@@ -57,7 +57,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (!PRIVACY.memorySync || MEMORY_TOKEN.isEmpty() || client.player == null || client.level == null) {
+            if (!PRIVACY.memorySync || (!PRIVACY.inventorySync && !PRIVACY.coordinatesSync && !PRIVACY.gameHistorySync)\n                || MEMORY_TOKEN.isEmpty() || client.player == null || client.level == null) {
                 lastInventorySnapshotKey = "";
                 lastInventorySnapshotTick = Long.MIN_VALUE;
                 return;
