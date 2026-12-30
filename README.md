@@ -18,7 +18,8 @@ An AI co-player connector mod for Minecraft Java Edition **1.21.11**, built with
 - [ ] Test the complete mod-to-backend connection
 - [ ] In-game settings screen for provider and model selection
 - [ ] Universal configuration for different launchers
-- [x] Minecraft player UUID identity and inventory snapshot reporting\n- [x] Persistent memory sync when inventory changes and periodic player-state refreshes (requires configured memory endpoint/token)\n- [ ] Chest contents and crafting-specific event capture\n- [ ] AI player profile UI
+- [x] Minecraft player UUID identity and inventory snapshot reporting\n- [x] Persistent memory sync when inventory changes and periodic player-state refreshes (requires configured memory endpoint/token)
+- [x] Capture and sync the live Brigadier command tree advertised by the connected server (permission-scoped)\n- [ ] Chest contents and crafting-specific event capture\n- [ ] AI player profile UI
 - [ ] Observe the Minecraft world and perform gameplay actions
 - [ ] Multiplayer co-player mode
 - [ ] Independent AI mode
@@ -154,7 +155,7 @@ Configure these JVM properties in the Minecraft launcher's Java arguments:
 
 Get the token from the Render service's private environment settings (`MINECRAFT_AI_MEMORY_TOKEN`). Never put the real token in this repository, a public issue, screenshots, or chat. Keep it private and only configure it in a trusted local launcher profile. If it is exposed, rotate it in Render and update the launcher configuration.
 
-The mod already sends the required `Authorization: Bearer` header. Each snapshot includes inventory plus current dimension, coordinates, health, hunger, and experience level; the plugin stores these as player-state game events so ChatGPT can restore recent context. Snapshots are sent when inventory changes and at least every 200 game ticks while connected. The human player must first link their Minecraft UUID through the ChatGPT MCP tools. The separate AI player identity record is stored by the plugin, but it is not yet connected to an authenticated in-world bot.
+The mod already sends the required `Authorization: Bearer` header. Each snapshot includes inventory plus current dimension, coordinates, health, hunger, and experience level; the plugin stores these as player-state game events so ChatGPT can restore recent context. Snapshots are sent when inventory changes and at least every 200 game ticks while connected. The mod also reads the connected server's Brigadier command tree and includes bounded command names, nested paths, and executable flags in the same authenticated snapshot. The ChatGPT plugin exposes these through `search_live_minecraft_commands`; the result reflects commands advertised to that player and may omit commands hidden by server permissions. The tool only searches command metadata and does not execute commands. The human player must first link their Minecraft UUID through the ChatGPT MCP tools. The separate AI player identity record is stored by the plugin, but it is not yet connected to an authenticated in-world bot.
 
 **Important separation:** the Render MCP service provides ChatGPT tools and the authenticated `/memory/snapshot` endpoint. It does **not** provide the Fabric mod's `/chat` API. Keep `minecraftaiconnector.backendUrl` pointed at a separately running/deployed instance of this repository's `backend/app.py` service if you want the in-game `/ai` command. Do not point `backendUrl` at the MCP `/mcp` endpoint.
 
