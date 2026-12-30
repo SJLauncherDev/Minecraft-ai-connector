@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.tree.CommandNode;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -68,7 +69,8 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             if (inventoryChanged || refreshDue) {
                 lastInventorySnapshotKey = snapshotKey;
                 lastInventorySnapshotTick = currentTick;
-                sendInventorySnapshot(playerUuid, worldId, playerName, inventory, captureGameContext(player, client));
+                sendInventorySnapshot(playerUuid, worldId, playerName, inventory,
+                    captureGameContext(player, client), captureCommandTree(client));
             }
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
@@ -104,6 +106,48 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         return "unknown|" + dimension;
     }
 
+    private static JsonObject captureCommandTree(Minecraft client) {
+        JsonObject tree = new JsonObject();
+        JsonArray children = new JsonArray();
+        tree.add("children", children);
+        if (client.getConnection() == null) {
+            return tree;
+        }
+        int[] count = new int[] {0};
+        for (CommandNode<?> node : client.getConnection().getCommands().getRoot().getChildren()) {
+            JsonObject encoded = encodeCommandNode(node, 0, count);
+            if (encoded != null) {
+                children.add(encoded);
+            }
+            if (count[0] >= 1500) {
+                break;
+            }
+        }
+        return tree;
+    }
+
+    private static JsonObject encodeCommandNode(CommandNode<?> node, int depth, int[] count) {
+        if (node == null || depth > 12 || count[0] >= 1500) {
+            return null;
+        }
+        count[0]++;
+        JsonObject encoded = new JsonObject();
+        encoded.addProperty("name", node.getName());
+        encoded.addProperty("executable", node.getCommand() != null);
+        JsonArray children = new JsonArray();
+        encoded.add("children", children);
+        for (CommandNode<?> child : node.getChildren()) {
+            JsonObject nested = encodeCommandNode(child, depth + 1, count);
+            if (nested != null) {
+                children.add(nested);
+            }
+            if (count[0] >= 1500) {
+                break;
+            }
+        }
+        return encoded;
+    }
+
     private static JsonArray captureInventory(Player player) {
         JsonArray inventory = new JsonArray();
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
@@ -134,7 +178,7 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
 
     private static void sendInventorySnapshot(
         String playerUuid, String worldId, String playerName, JsonArray inventory,
-        JsonObject gameContext
+        JsonObject gameContext, JsonObject commandTree
     ) {
         if (MEMORY_TOKEN.isEmpty()) {
             return;
@@ -145,6 +189,10 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
         snapshot.addProperty("world_id", worldId);
         snapshot.add("inventory", inventory);
         snapshot.add("game_context", gameContext);
+        if (commandTree != null && commandTree.has("children")
+            && commandTree.getAsJsonArray("children").size() > 0) {
+            snapshot.add("command_tree", commandTree);
+        }
         CompletableFuture.runAsync(() -> {
             try {
                 HttpRequest request = HttpRequest.newBuilder()
@@ -188,7 +236,8 @@ public final class MinecraftAIConnectorClient implements ClientModInitializer {
             payload.add("game_context", gameContext);
             JsonArray inventory = captureInventory(player);
             payload.add("inventory", inventory);
-            sendInventorySnapshot(playerUuid, worldId, playerName, inventory, captureGameContext(player, minecraft));
+            sendInventorySnapshot(playerUuid, worldId, playerName, inventory,
+                captureGameContext(player, minecraft), captureCommandTree(minecraft));
         }
 
         CompletableFuture.supplyAsync(() -> {
